@@ -1,0 +1,202 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "migrations",
+        "schemaName": "public",
+        "x": -330.326201271521,
+        "y": 352.15124457033016
+      },
+      {
+        "name": "brands",
+        "schemaName": "public",
+        "x": 779.8085042684181,
+        "y": 718.1479352304302
+      },
+      {
+        "name": "families",
+        "schemaName": "public",
+        "x": 779.8085042684181,
+        "y": 868.6418191689822
+      },
+      {
+        "name": "states",
+        "schemaName": "public",
+        "x": 759.2304407410195,
+        "y": 440.98703025889694
+      },
+      {
+        "name": "buttons",
+        "schemaName": "public",
+        "x": -710.3358026904815,
+        "y": 765.7784019626552
+      },
+      {
+        "name": "protocols",
+        "schemaName": "public",
+        "x": 19.642747824995638,
+        "y": 595.4315735683945
+      },
+      {
+        "name": "protocol_state",
+        "schemaName": "public",
+        "x": 430.42143210401025,
+        "y": 377.1035904938499
+      },
+      {
+        "name": "protocol_button",
+        "schemaName": "public",
+        "x": -392.7228550590338,
+        "y": 670.6355555038286
+      },
+      {
+        "name": "brand_family_protocols",
+        "schemaName": "public",
+        "x": 352.4762474119272,
+        "y": 813.5055411836096
+      },
+      {
+        "name": "stateful_sessions",
+        "schemaName": "public",
+        "x": 432.4233133379953,
+        "y": 172.6516192439685
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [
+      {
+        "firstFieldNames": [
+          "brand_id"
+        ],
+        "firstTableName": "brand_family_protocols",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "brands",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "family_id"
+        ],
+        "firstTableName": "brand_family_protocols",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "families",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "protocol_id"
+        ],
+        "firstTableName": "brand_family_protocols",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "protocols",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "protocol_id"
+        ],
+        "firstTableName": "protocol_state",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "protocols",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "state_id"
+        ],
+        "firstTableName": "protocol_state",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "states",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "protocol_id",
+          "state_id"
+        ],
+        "firstTableName": "stateful_sessions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "protocol_id",
+          "state_id"
+        ],
+        "secondTableName": "protocol_state",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "protocol_id"
+        ],
+        "firstTableName": "protocol_button",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "protocols",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "button_id"
+        ],
+        "firstTableName": "protocol_button",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "buttons",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      }
+    ],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}

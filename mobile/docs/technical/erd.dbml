@@ -1,0 +1,133 @@
+Project remate_catalog {
+  database_type: 'SQLite'
+  Note: 'Offline infrared catalog for Remate. Name search uses FTS5 trigram external-content virtual tables named <table>_name_search, kept in sync by triggers; terms shorter than 3 characters require a base-table fallback.'
+}
+
+Table migrations {
+  version     integer [pk, not null, check: `version > 0`]
+  name        text    [not null]
+  applied_at  text    [not null, default: `CURRENT_TIMESTAMP`, note: 'UTC time.']
+
+  Note: 'Record each migration in the same transaction as its changes. The version is the migration order.'
+}
+
+Table brands {
+  id   integer [pk, not null]
+  slug text    [not null]
+  name text    [not null]
+
+  indexes {
+    slug [unique, name: 'brands_slug_unique']
+  }
+}
+
+Table families {
+  id   integer [pk, not null]
+  slug text    [not null]
+  name text    [not null]
+
+  indexes {
+    slug [unique, name: 'families_slug_unique']
+  }
+}
+
+Table states {
+  id   integer [pk, not null]
+  code text    [not null, note: 'State identifier from the catalog model, such as temperature.']
+  name text    [not null, note: 'Display name, such as Temperature.']
+  type text    [not null]
+
+  indexes {
+    code [unique, name: 'states_code_unique']
+  }
+
+  checks {
+    `type IN ('boolean', 'number', 'options')` [name: 'states_type_check']
+  }
+}
+
+Table buttons {
+  id   integer [pk, not null]
+  code text    [not null, note: 'Button identifier from the catalog model, such as powerToggle.']
+  name text    [not null, note: 'Display name, such as Power Toggle.']
+
+  indexes {
+    code [unique, name: 'buttons_code_unique']
+  }
+}
+
+Table protocols {
+  id            integer [pk, not null]
+  code          text    [not null, note: 'Catalog protocol identifier, such as SAMSUNG_AC.']
+  name          text    [not null]
+  description   text    [not null]
+  statefulness  text    [not null]
+
+  indexes {
+    code [unique, name: 'protocols_code_unique']
+  }
+
+  checks {
+    `statefulness IN ('stateful', 'stateless')` [name: 'protocols_statefulness_check']
+  }
+}
+
+Table protocol_state {
+  protocol_id   integer [not null]
+  state_id      integer [not null]
+  default_value text    [note: 'JSON scalar matching the state type, or null when the references do not establish a default.']
+  current_value text    [note: 'JSON scalar matching the state type; null when unset.']
+  minimum       real
+  maximum       real
+  step          real
+  options       text    [not null, default: `'[]'`, note: 'JSON array of allowed values matching the state type.']
+  unit          text
+  note          text
+
+  indexes {
+    (protocol_id, state_id) [pk]
+    state_id
+  }
+
+  checks {
+    `step IS NULL OR step > 0` [name: 'protocol_state_step_check']
+    `minimum IS NULL OR maximum IS NULL OR minimum <= maximum` [name: 'protocol_state_range_check']
+  }
+
+  Note: 'Definition and last known value of one state for a protocol. Only stateful protocols have rows.'
+}
+
+Table protocol_button {
+  protocol_id integer [not null]
+  button_id   integer [not null]
+  note        text
+
+  indexes {
+    (protocol_id, button_id) [pk]
+    button_id
+  }
+
+  Note: 'Standalone button action supported by a stateless protocol.'
+}
+
+Table brand_family_protocols {
+  brand_id    integer [not null]
+  family_id   integer [not null]
+  protocol_id integer [not null]
+
+  indexes {
+    (brand_id, family_id, protocol_id) [pk]
+    (family_id, brand_id)
+    protocol_id
+  }
+
+  Note: 'Each row represents one documented protocol association for a brand and device family.'
+}
+
+Ref: brand_family_protocols.brand_id > brands.id
+Ref: brand_family_protocols.family_id > families.id
+Ref: brand_family_protocols.protocol_id > protocols.id
+Ref: protocol_state.protocol_id > protocols.id
+Ref: protocol_state.state_id > states.id
+Ref: protocol_button.protocol_id > protocols.id
+Ref: protocol_button.button_id > buttons.id
