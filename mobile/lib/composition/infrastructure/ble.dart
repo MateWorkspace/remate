@@ -226,16 +226,11 @@ final class BleService {
   Future<void> connect(String deviceId) async {
     await FlutterBluePlus.stopScan();
     await _connectionSubscription?.cancel();
+    _connectionSubscription = null;
     _clearConnection();
 
     final device = BluetoothDevice.fromId(deviceId);
     _device = device;
-    _connectionSubscription = device.connectionState.listen((state) {
-      if (state == BluetoothConnectionState.disconnected &&
-          _device?.remoteId == device.remoteId) {
-        _clearConnection();
-      }
-    });
 
     try {
       await device.connect(
@@ -271,6 +266,12 @@ final class BleService {
       _attPayload = device.mtuNow - 3;
       if (_attPayload < 20) _attPayload = 20;
       _connected = true;
+      _connectionSubscription = device.connectionState.listen((state) {
+        if (state == BluetoothConnectionState.disconnected &&
+            _device?.remoteId == device.remoteId) {
+          _clearConnection();
+        }
+      });
     } catch (error) {
       await _connectionSubscription?.cancel();
       _connectionSubscription = null;
