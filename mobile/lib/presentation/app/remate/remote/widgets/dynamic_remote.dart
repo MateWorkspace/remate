@@ -106,9 +106,10 @@ class _RemoteSection extends StatelessWidget {
           Text(
             section.title.toUpperCase(),
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: RemateColors.brown,
-              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
               letterSpacing: 1.1,
             ),
           ),

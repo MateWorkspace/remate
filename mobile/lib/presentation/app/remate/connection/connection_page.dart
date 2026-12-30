@@ -67,35 +67,21 @@ class _ConnectionPageState extends State<ConnectionPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _UpperBodyIllustration(),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Connect your Remate!',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: RemateColors.brown,
-                            height: 1.15,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Make sure your Remate is powered on. The device will appear below shortly.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: RemateColors.brown,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              Text(
+                'Connect your Remate!',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: RemateColors.brown,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Make sure your Remate is powered on. The device will appear below shortly.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: RemateColors.brown,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 20),
               Expanded(child: _buildList()),
@@ -151,27 +137,6 @@ class _ConnectionPageState extends State<ConnectionPage> {
             onTap: () => _controller.select(device),
           );
         },
-      ),
-    );
-  }
-}
-
-/// Keeps only the top part of the artwork so the header shows a half-body.
-class _UpperBodyIllustration extends StatelessWidget {
-  const _UpperBodyIllustration();
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRect(
-      child: Align(
-        alignment: Alignment.topCenter,
-        heightFactor: 0.62,
-        child: Image.asset(
-          'lib/presentation/app/shared/assets/aha_front.png',
-          width: 102,
-          fit: BoxFit.fitWidth,
-          excludeFromSemantics: true,
-        ),
       ),
     );
   }

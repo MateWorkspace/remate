@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../application/remate/catalog/usecase.dart';
 import '../../../../../domain/models/remate/brand_family_protocol_view.dart';
+import '../../../shared/widgets/family_icon.dart';
 import '../../../shared/widgets/status_view.dart';
 import '../../../theme.dart';
 import '../remote_selector_controller.dart';
@@ -100,6 +101,7 @@ class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
                 ),
               ),
             ),
+            const SizedBox(height: 18),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: TextField(
@@ -228,8 +230,8 @@ class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.settings_remote,
+                    Icon(
+                      familyIconFor(item.family.slug),
                       color: RemateColors.brown,
                     ),
                     const SizedBox(width: 12),
@@ -244,7 +246,7 @@ class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${item.brand.name} • ${item.family.name}',
+                            '${item.brand.name} - ${item.family.name}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: RemateColors.brown),
                           ),

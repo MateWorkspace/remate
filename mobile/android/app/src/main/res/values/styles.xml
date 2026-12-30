@@ -6,6 +6,6 @@
     </style>
     <!-- Theme applied after the process has started, while Flutter initializes. -->
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">@color/remate_cream</item>
+        <item name="android:windowBackground">@color/remate_white</item>
     </style>
 </resources>

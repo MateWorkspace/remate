@@ -6,10 +6,10 @@ import '../../theme.dart';
 
 enum RemateToastKind { error, success }
 
-/// Shows a temporary message at the top of the root overlay.
+/// Shows a temporary message at the bottom of the root overlay.
 ///
 /// Only one toast is kept visible at a time; a newer toast replaces the older
-/// one. Tap the toast to dismiss it immediately.
+/// one. Tap the toast or scroll the page down to dismiss it immediately.
 abstract final class RemateToast {
   static VoidCallback? _hideActive;
 
@@ -96,7 +96,7 @@ class _RemateToastViewState extends State<_RemateToastView>
       vsync: this,
       duration: const Duration(milliseconds: 220),
     );
-    _offset = Tween<Offset>(begin: const Offset(0, -0.35), end: Offset.zero)
+    _offset = Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero)
         .animate(
           CurvedAnimation(
             parent: _controller,
@@ -136,17 +136,17 @@ class _RemateToastViewState extends State<_RemateToastView>
         : 'lib/presentation/app/shared/assets/good.png';
 
     return Positioned(
-      top: 0,
+      bottom: 0,
       left: 0,
       right: 0,
       child: SafeArea(
-        bottom: false,
+        top: false,
         child: SlideTransition(
           position: _offset,
           child: FadeTransition(
             opacity: _controller,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
@@ -162,10 +162,7 @@ class _RemateToastViewState extends State<_RemateToastView>
                         decoration: BoxDecoration(
                           color: RemateColors.white,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: accent.withValues(alpha: 0.35),
-                            width: 1.5,
-                          ),
+                          border: Border.all(color: accent, width: 2.5),
                           boxShadow: [
                             BoxShadow(
                               color: RemateColors.brown.withValues(alpha: 0.16),
@@ -174,27 +171,44 @@ class _RemateToastViewState extends State<_RemateToastView>
                             ),
                           ],
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
-                          child: Row(
-                            children: [
-                              _ToastIllustration(
-                                asset: asset,
-                                width: isError ? 82 : 96,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  widget.message,
-                                  style: Theme.of(context).textTheme.bodyMedium
-                                      ?.copyWith(
-                                        color: RemateColors.brown,
-                                        fontWeight: FontWeight.w600,
-                                        height: 1.3,
-                                      ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: SizedBox(
+                            height: 80,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const SizedBox(width: 8),
+                                SizedBox(
+                                  width: isError ? 88 : 108,
+                                  child: _ToastIllustration(asset: asset),
                                 ),
-                              ),
-                            ],
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      12,
+                                      10,
+                                      16,
+                                      10,
+                                    ),
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        widget.message,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              color: RemateColors.brown,
+                                              fontWeight: FontWeight.w600,
+                                              height: 1.3,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -210,25 +224,22 @@ class _RemateToastViewState extends State<_RemateToastView>
   }
 }
 
-/// Shows only the top half of the character artwork: face, upper body and hand.
+/// Fills the toast height with the character's face, upper body and hand.
 class _ToastIllustration extends StatelessWidget {
-  const _ToastIllustration({required this.asset, required this.width});
+  const _ToastIllustration({required this.asset});
 
   final String asset;
-  final double width;
 
   @override
   Widget build(BuildContext context) {
     return ClipRect(
-      child: Align(
+      child: Image.asset(
+        asset,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
         alignment: Alignment.topCenter,
-        heightFactor: 0.5,
-        child: Image.asset(
-          asset,
-          width: width,
-          fit: BoxFit.fitWidth,
-          excludeFromSemantics: true,
-        ),
+        excludeFromSemantics: true,
       ),
     );
   }

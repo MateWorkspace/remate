@@ -51,7 +51,6 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: RemateColors.cream,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -59,11 +58,14 @@ class _SplashPageState extends State<SplashPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  'lib/presentation/app/shared/assets/remate_icon.png',
-                  width: 112,
-                  height: 112,
-                  fit: BoxFit.cover,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Image.asset(
+                    'lib/presentation/app/shared/assets/remate_icon.png',
+                    width: 112,
+                    height: 112,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Text(

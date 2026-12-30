@@ -5,6 +5,7 @@ import '../../../../application/remate/device/usecase.dart';
 import '../../../../domain/models/remate/brand_family_protocol_view.dart';
 import '../../../../domain/models/remate/protocol_view.dart';
 import '../../router.dart';
+import '../../shared/widgets/family_icon.dart';
 import '../../shared/widgets/remate_toast.dart';
 import '../../theme.dart';
 import 'remote_controller.dart';
@@ -73,7 +74,8 @@ class _RemotePageState extends State<RemotePage> {
     if (selected == null || !mounted || _showingDisconnectDialog) return;
     await _controller.selectProtocol(
       selected.protocol.id,
-      label: '${selected.brand.name} • ${selected.protocol.name}',
+      label: '${selected.brand.name} - ${selected.protocol.name}',
+      familySlug: selected.family.slug,
     );
   }
 
@@ -175,8 +177,12 @@ class _RemotePageState extends State<RemotePage> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
-                                Icons.settings_remote,
+                              Icon(
+                                _controller.selectedFamilySlug == null
+                                    ? Icons.block
+                                    : familyIconFor(
+                                        _controller.selectedFamilySlug,
+                                      ),
                                 color: RemateColors.brown,
                               ),
                               const SizedBox(width: 12),
@@ -245,7 +251,7 @@ class _NoRemoteSelected extends StatelessWidget {
           children: [
             Image.asset(
               'lib/presentation/app/shared/assets/think.png',
-              height: 220,
+              height: 150,
               fit: BoxFit.contain,
               excludeFromSemantics: true,
             ),

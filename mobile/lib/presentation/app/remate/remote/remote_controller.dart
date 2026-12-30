@@ -23,6 +23,7 @@ final class RemoteController extends ChangeNotifier {
   String? _error;
   int _errorSerial = 0;
   String? _selectedLabel;
+  String? _selectedFamilySlug;
   Timer? _connectionTimer;
   bool _watchingConnection = false;
   bool _intentionalDisconnect = false;
@@ -38,13 +39,19 @@ final class RemoteController extends ChangeNotifier {
   String? get error => _error;
   int get errorSerial => _errorSerial;
   String? get selectedLabel => _selectedLabel;
+  String? get selectedFamilySlug => _selectedFamilySlug;
   int get disconnectSerial => _disconnectSerial;
 
-  Future<void> selectProtocol(int protocolId, {String? label}) async {
+  Future<void> selectProtocol(
+    int protocolId, {
+    String? label,
+    String? familySlug,
+  }) async {
     _loading = true;
     _error = null;
     _protocol = null;
     _selectedLabel = label;
+    _selectedFamilySlug = familySlug;
     _state.clear();
     _notify();
     try {
@@ -69,6 +76,7 @@ final class RemoteController extends ChangeNotifier {
     } catch (error) {
       _loading = false;
       _selectedLabel = null;
+      _selectedFamilySlug = null;
       _setError('Could not load this remote.');
     }
   }
