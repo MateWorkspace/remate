@@ -1,19 +1,19 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/domain/contracts/utility/db.dart';
-import 'package:mobile/domain/contracts/utility/logger.dart';
-import 'package:mobile/domain/models/logger/meta.dart';
-import 'package:mobile/domain/models/remate/protocol_view.dart';
-import 'package:mobile/domain/models/schema/protocol.dart';
-import 'package:mobile/infrastructure/remate/encoder/mapper.dart';
-import 'package:mobile/infrastructure/remate/encoder/utils/pulse_writer.dart';
-import 'package:mobile/infrastructure/remate/encoder/stateful/_index.dart'
+import 'package:remate/domain/contracts/utility/db.dart';
+import 'package:remate/domain/contracts/utility/logger.dart';
+import 'package:remate/domain/models/logger/meta.dart';
+import 'package:remate/domain/models/remate/protocol_view.dart';
+import 'package:remate/domain/models/schema/protocol.dart';
+import 'package:remate/infrastructure/remate/encoder/mapper.dart';
+import 'package:remate/infrastructure/remate/encoder/utils/pulse_writer.dart';
+import 'package:remate/infrastructure/remate/encoder/stateful/_index.dart'
     as stateful;
-import 'package:mobile/infrastructure/remate/encoder/stateless/_index.dart'
+import 'package:remate/infrastructure/remate/encoder/stateless/_index.dart'
     as stateless;
-import 'package:mobile/infrastructure/repository/protocol/sqlite.dart';
-import 'package:mobile/infrastructure/utility/db/sqlite_direct.dart';
+import 'package:remate/infrastructure/repository/protocol/sqlite.dart';
+import 'package:remate/infrastructure/utility/db/sqlite_direct.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {

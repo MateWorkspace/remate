@@ -1,21 +1,21 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/application/migration/apply/usecase.dart';
-import 'package:mobile/application/remate/device/usecase.dart';
-import 'package:mobile/domain/contracts/remate/device.dart' as device_contract;
-import 'package:mobile/domain/contracts/remate/encoder.dart';
-import 'package:mobile/domain/contracts/utility/logger.dart';
-import 'package:mobile/domain/models/logger/meta.dart';
-import 'package:mobile/domain/models/remate/device_details.dart';
-import 'package:mobile/domain/models/remate/protocol_view.dart';
-import 'package:mobile/domain/models/remate/scanned_device.dart';
-import 'package:mobile/infrastructure/remate/encoder/mapper.dart';
-import 'package:mobile/infrastructure/repository/migration/sqlite.dart';
-import 'package:mobile/infrastructure/repository/protocol/sqlite.dart';
-import 'package:mobile/infrastructure/repository/protocol_state_current/sqlite.dart';
-import 'package:mobile/infrastructure/utility/db/sqlite_direct.dart';
-import 'package:mobile/infrastructure/utility/logger/plain.dart';
+import 'package:remate/application/migration/apply/usecase.dart';
+import 'package:remate/application/remate/device/usecase.dart';
+import 'package:remate/domain/contracts/remate/device.dart' as device_contract;
+import 'package:remate/domain/contracts/remate/encoder.dart';
+import 'package:remate/domain/contracts/utility/logger.dart';
+import 'package:remate/domain/models/logger/meta.dart';
+import 'package:remate/domain/models/remate/device_details.dart';
+import 'package:remate/domain/models/remate/protocol_view.dart';
+import 'package:remate/domain/models/remate/scanned_device.dart';
+import 'package:remate/infrastructure/remate/encoder/mapper.dart';
+import 'package:remate/infrastructure/repository/migration/sqlite.dart';
+import 'package:remate/infrastructure/repository/protocol/sqlite.dart';
+import 'package:remate/infrastructure/repository/protocol_state_current/sqlite.dart';
+import 'package:remate/infrastructure/utility/db/sqlite_direct.dart';
+import 'package:remate/infrastructure/utility/logger/plain.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:mobile/presentation/app/theme.dart';
+import 'package:remate/presentation/app/theme.dart';
 
 void main() {
   testWidgets('theme uses the Remate palette', (WidgetTester tester) async {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/composition/infrastructure/ble.dart';
+import 'package:remate/composition/infrastructure/ble.dart';
 
 void main() {
   test('waveform transfer matches the protocol document example', () {
