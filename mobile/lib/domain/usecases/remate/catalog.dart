@@ -33,6 +33,13 @@ abstract interface class Catalog {
     int? familyId,
     int? protocolId,
   });
+  Future<Page<BrandFamilyProtocolView>> searchBrandFamilyProtocols(
+    String query,
+    PageRequest request, {
+    int? brandId,
+    int? familyId,
+    int? protocolId,
+  });
   Future<BrandFamilyProtocolView?> readBrandFamilyProtocol({
     required int brandId,
     required int familyId,

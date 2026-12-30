@@ -1,0 +1,6 @@
+final class ScannedDevice {
+  const ScannedDevice({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
