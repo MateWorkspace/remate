@@ -219,6 +219,9 @@ final class _FakeDevice implements device_contract.Device {
 
   @override
   Future<void> connect(String deviceId) async {}
+
+  @override
+  Future<void> disconnect() async {}
 }
 
 final class _RecordingLogger implements Logger {

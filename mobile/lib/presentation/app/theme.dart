@@ -7,7 +7,11 @@ abstract final class RemateColors {
   static const tan = Color(0xFFC49A6C);
   static const peach = Color(0xFFFEDBB5);
   static const cream = Color(0xFFFFEAC5);
+  static const powerOn = Color(0xFF2E9D5B);
+  static const powerOff = Color(0xFFD64545);
 }
+
+const _fontFamily = 'PlusJakartaSans';
 
 ThemeData buildRemateTheme() {
   final colorScheme =
@@ -32,6 +36,7 @@ ThemeData buildRemateTheme() {
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
+    fontFamily: _fontFamily,
     scaffoldBackgroundColor: RemateColors.white,
     visualDensity: VisualDensity.standard,
   );
@@ -57,7 +62,10 @@ ThemeData buildRemateTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: RemateColors.cream,
-      hintStyle: const TextStyle(color: RemateColors.brown),
+      hintStyle: const TextStyle(
+        color: RemateColors.brown,
+        fontFamily: _fontFamily,
+      ),
       prefixIconColor: RemateColors.brown,
       suffixIconColor: RemateColors.brown,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -82,7 +90,11 @@ ThemeData buildRemateTheme() {
         disabledForegroundColor: RemateColors.white.withValues(alpha: 0.8),
         minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: _fontFamily,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -96,8 +108,14 @@ ThemeData buildRemateTheme() {
       selectedColor: RemateColors.brown,
       disabledColor: RemateColors.cream.withValues(alpha: 0.5),
       side: BorderSide.none,
-      labelStyle: const TextStyle(color: RemateColors.black),
-      secondaryLabelStyle: const TextStyle(color: RemateColors.white),
+      labelStyle: const TextStyle(
+        color: RemateColors.black,
+        fontFamily: _fontFamily,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        color: RemateColors.white,
+        fontFamily: _fontFamily,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
@@ -113,7 +131,10 @@ ThemeData buildRemateTheme() {
     dividerTheme: const DividerThemeData(color: RemateColors.cream, space: 1),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: RemateColors.brown,
-      contentTextStyle: const TextStyle(color: RemateColors.white),
+      contentTextStyle: const TextStyle(
+        color: RemateColors.white,
+        fontFamily: _fontFamily,
+      ),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),

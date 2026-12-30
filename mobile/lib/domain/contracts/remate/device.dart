@@ -8,4 +8,5 @@ abstract interface class Device {
   Future<void> prepareBluetooth();
   Stream<List<ScannedDevice>> scanDevices();
   Future<void> connect(String deviceId);
+  Future<void> disconnect();
 }

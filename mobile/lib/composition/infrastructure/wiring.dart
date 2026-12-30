@@ -83,6 +83,7 @@ InfrastructureDependencies wireInfrastructure({
     prepareBluetoothFn: ble.prepareBluetooth,
     scanDevicesFn: ble.scanDevices,
     connectDeviceFn: ble.connect,
+    disconnectDeviceFn: ble.disconnect,
   );
 
   return InfrastructureDependencies(

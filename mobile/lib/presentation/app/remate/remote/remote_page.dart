@@ -4,6 +4,8 @@ import '../../../../application/remate/catalog/usecase.dart';
 import '../../../../application/remate/device/usecase.dart';
 import '../../../../domain/models/remate/brand_family_protocol_view.dart';
 import '../../../../domain/models/remate/protocol_view.dart';
+import '../../router.dart';
+import '../../shared/widgets/remate_toast.dart';
 import '../../theme.dart';
 import 'remote_controller.dart';
 import 'widgets/dynamic_remote.dart';
@@ -21,6 +23,9 @@ class RemotePage extends StatefulWidget {
 
 class _RemotePageState extends State<RemotePage> {
   late final RemoteController _controller;
+  int _lastErrorSerial = 0;
+  int _lastDisconnectSerial = 0;
+  bool _showingDisconnectDialog = false;
 
   @override
   void initState() {
@@ -29,10 +34,25 @@ class _RemotePageState extends State<RemotePage> {
       catalog: widget.catalog,
       device: widget.device,
     )..addListener(_onChanged);
+    _controller.startConnectionWatch();
   }
 
   void _onChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (_controller.errorSerial != _lastErrorSerial) {
+      _lastErrorSerial = _controller.errorSerial;
+      final message = _controller.error;
+      if (message != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) RemateToast.showError(context, message);
+        });
+      }
+    }
+    if (_controller.disconnectSerial != _lastDisconnectSerial) {
+      _lastDisconnectSerial = _controller.disconnectSerial;
+      _handleUnexpectedDisconnect();
+    }
+    setState(() {});
   }
 
   @override
@@ -50,11 +70,67 @@ class _RemotePageState extends State<RemotePage> {
       enableDrag: true,
       builder: (_) => RemoteSelectorSheet(catalog: widget.catalog),
     );
-    if (selected == null || !mounted) return;
+    if (selected == null || !mounted || _showingDisconnectDialog) return;
     await _controller.selectProtocol(
       selected.protocol.id,
       label: '${selected.brand.name} • ${selected.protocol.name}',
     );
+  }
+
+  Future<void> _disconnect() async {
+    if (_controller.disconnecting) return;
+    final disconnected = await _controller.disconnect();
+    if (!mounted || !disconnected) return;
+    Navigator.of(context).pushReplacementNamed(AppRoutes.connect);
+  }
+
+  Future<void> _handleUnexpectedDisconnect() async {
+    if (_showingDisconnectDialog || !mounted) return;
+    _showingDisconnectDialog = true;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final theme = Theme.of(dialogContext);
+        return PopScope(
+          canPop: false,
+          child: AlertDialog(
+            backgroundColor: RemateColors.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            title: Text(
+              'Connection lost',
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: RemateColors.brown,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            content: Text(
+              'Your Remate was disconnected. Reconnect from the next screen.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: RemateColors.brown,
+                height: 1.4,
+              ),
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(88, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                ),
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted) return;
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(AppRoutes.connect, (_) => false);
   }
 
   @override
@@ -66,81 +142,69 @@ class _RemotePageState extends State<RemotePage> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-              child: Material(
-                color: RemateColors.cream,
-                borderRadius: BorderRadius.circular(18),
-                child: InkWell(
-                  onTap: _chooseRemote,
-                  borderRadius: BorderRadius.circular(18),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: _controller.disconnecting ? null : _disconnect,
+                    tooltip: 'Disconnect',
+                    icon: const Icon(Icons.link_off),
+                    style: IconButton.styleFrom(
+                      backgroundColor: RemateColors.powerOff.withValues(
+                        alpha: 0.10,
+                      ),
+                      foregroundColor: RemateColors.powerOff,
+                      disabledForegroundColor: RemateColors.powerOff.withValues(
+                        alpha: 0.4,
+                      ),
+                      minimumSize: const Size(48, 48),
+                      shape: const CircleBorder(),
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.settings_remote,
-                          color: RemateColors.brown,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _controller.selectedLabel ?? 'Not selected',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: RemateColors.brown,
-                                  fontWeight: FontWeight.w600,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Material(
+                      color: RemateColors.cream,
+                      borderRadius: BorderRadius.circular(18),
+                      child: InkWell(
+                        onTap: _chooseRemote,
+                        borderRadius: BorderRadius.circular(18),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.settings_remote,
+                                color: RemateColors.brown,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  _controller.selectedLabel ?? 'Not selected',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(
+                                        color: RemateColors.brown,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                 ),
+                              ),
+                              const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: RemateColors.brown,
+                              ),
+                            ],
                           ),
                         ),
-                        const Icon(
-                          Icons.keyboard_arrow_down,
-                          color: RemateColors.brown,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
-            if (_controller.error != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: RemateColors.peach,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        color: RemateColors.brown,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _controller.error!,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        onPressed: _controller.clearError,
-                        icon: const Icon(Icons.close, size: 18),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             Expanded(child: _buildBody(protocol)),
           ],
         ),
@@ -155,15 +219,7 @@ class _RemotePageState extends State<RemotePage> {
       );
     }
     if (protocol == null) {
-      return Center(
-        child: Text(
-          'Choose your remote first',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: RemateColors.brown,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      );
+      return const _NoRemoteSelected();
     }
     return DynamicRemote(
       protocol: protocol,
@@ -172,6 +228,39 @@ class _RemotePageState extends State<RemotePage> {
       onStateChanged: _controller.setStateValue,
       onAction: _controller.triggerAction,
       onButton: _controller.sendButton,
+    );
+  }
+}
+
+class _NoRemoteSelected extends StatelessWidget {
+  const _NoRemoteSelected();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'lib/presentation/app/shared/assets/think.png',
+              height: 220,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Choose your remote first',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: RemateColors.brown,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

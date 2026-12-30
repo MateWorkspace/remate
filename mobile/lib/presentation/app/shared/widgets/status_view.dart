@@ -5,13 +5,17 @@ import '../../theme.dart';
 class StatusView extends StatelessWidget {
   const StatusView({
     super.key,
-    required this.icon,
+    this.icon,
+    this.imageAsset,
+    this.imageHeight = 150,
     required this.message,
     this.actionLabel,
     this.onAction,
-  });
+  }) : assert(icon != null || imageAsset != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final String? imageAsset;
+  final double imageHeight;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -20,12 +24,20 @@ class StatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: RemateColors.tan),
-            const SizedBox(height: 16),
+            if (imageAsset != null)
+              Image.asset(
+                imageAsset!,
+                height: imageHeight,
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+              )
+            else
+              Icon(icon, size: 48, color: RemateColors.tan),
+            SizedBox(height: imageAsset != null ? 12 : 16),
             Text(
               message,
               textAlign: TextAlign.center,

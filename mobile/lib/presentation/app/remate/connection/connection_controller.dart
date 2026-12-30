@@ -16,6 +16,7 @@ final class ConnectionController extends ChangeNotifier {
   bool _scanning = true;
   bool _connecting = false;
   String? _error;
+  int _errorSerial = 0;
   bool _disposed = false;
 
   List<ScannedDevice> get devices => List.unmodifiable(_devices);
@@ -23,6 +24,7 @@ final class ConnectionController extends ChangeNotifier {
   bool get scanning => _scanning;
   bool get connecting => _connecting;
   String? get error => _error;
+  int get errorSerial => _errorSerial;
   bool get canContinue => _selected != null && !_connecting;
 
   void start() {
@@ -35,6 +37,7 @@ final class ConnectionController extends ChangeNotifier {
       onError: (Object error) {
         _scanning = false;
         _error = 'Unable to scan for nearby remotes.';
+        _errorSerial++;
         _notify();
       },
       onDone: () {
@@ -86,6 +89,7 @@ final class ConnectionController extends ChangeNotifier {
     } catch (error) {
       _connecting = false;
       _error = 'Could not connect to this remate. Please try again.';
+      _errorSerial++;
       _notify();
       return false;
     }

@@ -105,6 +105,20 @@ final class DeviceUsecase implements usecase.Device {
   }
 
   @override
+  Future<void> disconnect() async {
+    try {
+      await device.disconnect();
+    } catch (error) {
+      logger.error(
+        '$_tag/disconnect',
+        'Failed to disconnect device',
+        meta: {'error': error.toString()},
+      );
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> sendStatelessCommand(int protocolId, String button) async {
     try {
       final protocol = await _readProtocolView(protocolId);

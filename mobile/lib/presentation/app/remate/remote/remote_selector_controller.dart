@@ -12,12 +12,11 @@ final class RemoteSelectorController extends ChangeNotifier {
   RemoteSelectorController(this._catalog);
 
   final CatalogUsecase _catalog;
-  static const _pageSize = 25;
+  static const _pageSize = 12;
 
   final List<Brand> _brands = [];
   final List<Family> _families = [];
   final List<BrandFamilyProtocolView> _items = [];
-  BrandFamilyProtocolView? _selected;
   bool _loading = false;
   bool _loadingMore = false;
   bool _hasMore = true;
@@ -33,7 +32,6 @@ final class RemoteSelectorController extends ChangeNotifier {
   List<Brand> get brands => List.unmodifiable(_brands);
   List<Family> get families => List.unmodifiable(_families);
   List<BrandFamilyProtocolView> get items => List.unmodifiable(_items);
-  BrandFamilyProtocolView? get selected => _selected;
   bool get loading => _loading;
   bool get loadingMore => _loadingMore;
   bool get hasMore => _hasMore;
@@ -43,6 +41,9 @@ final class RemoteSelectorController extends ChangeNotifier {
   int? get familyId => _familyId;
 
   Future<void> loadInitial() async {
+    _loading = true;
+    _error = null;
+    _notify();
     try {
       final brandsPage = await _catalog.listBrands(
         const PageRequest(pageSize: 500),
@@ -84,11 +85,6 @@ final class RemoteSelectorController extends ChangeNotifier {
     if (familyId == _familyId) return;
     _familyId = familyId;
     _reload();
-  }
-
-  void select(BrandFamilyProtocolView option) {
-    _selected = option;
-    _notify();
   }
 
   Future<void> retry() => _reload();

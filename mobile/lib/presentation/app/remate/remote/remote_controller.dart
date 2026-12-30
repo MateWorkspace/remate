@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -12,20 +13,32 @@ final class RemoteController extends ChangeNotifier {
   final CatalogUsecase catalog;
   final DeviceUsecase device;
 
+  static const _connectionPollInterval = Duration(seconds: 2);
+
   ProtocolView? _protocol;
   final Map<String, Object?> _state = {};
   bool _loading = false;
   bool _sending = false;
+  bool _disconnecting = false;
   String? _error;
+  int _errorSerial = 0;
   String? _selectedLabel;
+  Timer? _connectionTimer;
+  bool _watchingConnection = false;
+  bool _intentionalDisconnect = false;
+  bool _disconnectedUnexpectedly = false;
+  int _disconnectSerial = 0;
   bool _disposed = false;
 
   ProtocolView? get protocol => _protocol;
   Map<String, Object?> get state => Map.unmodifiable(_state);
   bool get loading => _loading;
   bool get sending => _sending;
+  bool get disconnecting => _disconnecting;
   String? get error => _error;
+  int get errorSerial => _errorSerial;
   String? get selectedLabel => _selectedLabel;
+  int get disconnectSerial => _disconnectSerial;
 
   Future<void> selectProtocol(int protocolId, {String? label}) async {
     _loading = true;
@@ -56,8 +69,7 @@ final class RemoteController extends ChangeNotifier {
     } catch (error) {
       _loading = false;
       _selectedLabel = null;
-      _error = 'Could not load this remote.';
-      _notify();
+      _setError('Could not load this remote.');
     }
   }
 
@@ -81,8 +93,7 @@ final class RemoteController extends ChangeNotifier {
         ..clear()
         ..addAll(previous);
       _sending = false;
-      _error = 'Could not send the command. Please try again.';
-      _notify();
+      _setError('Could not send the command. Please try again.');
     }
   }
 
@@ -107,8 +118,7 @@ final class RemoteController extends ChangeNotifier {
         ..clear()
         ..addAll(previous);
       _sending = false;
-      _error = 'Could not send the command. Please try again.';
-      _notify();
+      _setError('Could not send the command. Please try again.');
     }
   }
 
@@ -124,14 +134,69 @@ final class RemoteController extends ChangeNotifier {
       _notify();
     } catch (error) {
       _sending = false;
-      _error = 'Could not send the command. Please try again.';
-      _notify();
+      _setError('Could not send the command. Please try again.');
     }
   }
 
-  void clearError() {
-    if (_error == null) return;
-    _error = null;
+  void startConnectionWatch() {
+    if (_disposed ||
+        _watchingConnection ||
+        _intentionalDisconnect ||
+        _disconnectedUnexpectedly) {
+      return;
+    }
+    _watchingConnection = true;
+    _connectionTimer = Timer.periodic(
+      _connectionPollInterval,
+      (_) => _checkConnection(),
+    );
+  }
+
+  Future<bool> disconnect() async {
+    if (_disconnecting) return false;
+    _disconnecting = true;
+    _intentionalDisconnect = true;
+    _stopConnectionWatch();
+    _notify();
+    try {
+      await device.disconnect();
+      _disconnecting = false;
+      return true;
+    } catch (error) {
+      _disconnecting = false;
+      _intentionalDisconnect = false;
+      _setError('Could not disconnect. Please try again.');
+      if (!_disconnectedUnexpectedly) startConnectionWatch();
+      return false;
+    }
+  }
+
+  void _checkConnection() {
+    if (_disposed || _intentionalDisconnect || _disconnectedUnexpectedly) {
+      return;
+    }
+    bool connected;
+    try {
+      connected = device.isConnected();
+    } catch (_) {
+      connected = false;
+    }
+    if (connected) return;
+    _disconnectedUnexpectedly = true;
+    _stopConnectionWatch();
+    _disconnectSerial++;
+    _notify();
+  }
+
+  void _stopConnectionWatch() {
+    _connectionTimer?.cancel();
+    _connectionTimer = null;
+    _watchingConnection = false;
+  }
+
+  void _setError(String message) {
+    _error = message;
+    _errorSerial++;
     _notify();
   }
 
@@ -142,6 +207,7 @@ final class RemoteController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _stopConnectionWatch();
     super.dispose();
   }
 }

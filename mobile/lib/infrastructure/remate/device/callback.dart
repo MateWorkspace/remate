@@ -9,6 +9,7 @@ typedef SendCommandFn = Future<void> Function(List<int> waveform);
 typedef ReadDetailsFn = Future<DeviceDetails> Function();
 typedef PrepareBluetoothFn = Future<void> Function();
 typedef ConnectDeviceFn = Future<void> Function(String deviceId);
+typedef DisconnectDeviceFn = Future<void> Function();
 
 final class CallbackDevice implements Device {
   const CallbackDevice(
@@ -19,6 +20,7 @@ final class CallbackDevice implements Device {
     required this.prepareBluetoothFn,
     required this.scanDevicesFn,
     required this.connectDeviceFn,
+    required this.disconnectDeviceFn,
   });
 
   final Logger _logger;
@@ -28,6 +30,7 @@ final class CallbackDevice implements Device {
   final SendCommandFn sendCommandFn;
   final ReadDetailsFn readDetailsFn;
   final ConnectDeviceFn connectDeviceFn;
+  final DisconnectDeviceFn disconnectDeviceFn;
 
   static const _tag = 'CallbackDevice';
 
@@ -117,6 +120,20 @@ final class CallbackDevice implements Device {
         '$_tag/connect',
         'Failed to connect device',
         meta: {'deviceId': deviceId, 'error': error.toString()},
+      );
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> disconnect() async {
+    try {
+      await disconnectDeviceFn();
+    } catch (error) {
+      _logger.error(
+        '$_tag/disconnect',
+        'Failed to disconnect device',
+        meta: {'error': error.toString()},
       );
       rethrow;
     }

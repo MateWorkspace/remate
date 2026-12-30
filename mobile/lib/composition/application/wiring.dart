@@ -1,8 +1,11 @@
+import 'package:flutter/services.dart';
+
 import '../../application/migration/apply/usecase.dart';
 import '../../application/remate/catalog/usecase.dart';
 import '../../application/remate/device/usecase.dart';
 import '../../domain/contracts/utility/logger.dart';
 import '../infrastructure/wiring.dart';
+import 'migration_queries.dart';
 
 final class ApplicationDependencies {
   const ApplicationDependencies({
@@ -16,11 +19,11 @@ final class ApplicationDependencies {
   final DeviceUsecase device;
 }
 
-ApplicationDependencies wireApplication({
+Future<ApplicationDependencies> wireApplication({
   required InfrastructureDependencies infrastructure,
   required Logger logger,
-  required Map<String, String> migrationQueries,
-}) {
+}) async {
+  final migrationQueries = await loadMigrationQueries(rootBundle);
   final applyMigration = ApplyMigrationUsecase(
     logger: logger,
     migrationRepository: infrastructure.migrationRepository,

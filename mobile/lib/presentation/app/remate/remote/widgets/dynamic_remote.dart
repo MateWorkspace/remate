@@ -31,66 +31,34 @@ class DynamicRemote extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
-            decoration: BoxDecoration(
-              color: RemateColors.cream,
-              borderRadius: BorderRadius.circular(36),
-              border: Border.all(color: RemateColors.peach, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: RemateColors.brown.withValues(alpha: 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        protocol.protocol.name,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: RemateColors.brown,
-                          fontWeight: FontWeight.w700,
-                        ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (sending)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Center(
+                    child: SizedBox(
+                      width: 72,
+                      height: 4,
+                      child: LinearProgressIndicator(
+                        color: RemateColors.brown,
+                        backgroundColor: RemateColors.peach,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    if (sending)
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: RemateColors.brown,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  protocol.protocol.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: RemateColors.brown.withValues(alpha: 0.8),
                   ),
                 ),
-                const SizedBox(height: 18),
-                for (final section in layout.sections)
-                  _RemoteSection(
-                    section: section,
-                    state: state,
-                    enabled: !sending,
-                    onStateChanged: onStateChanged,
-                    onAction: onAction,
-                    onButton: onButton,
-                  ),
-              ],
-            ),
+              for (final section in layout.sections)
+                _RemoteSection(
+                  section: section,
+                  state: state,
+                  enabled: !sending,
+                  onStateChanged: onStateChanged,
+                  onAction: onAction,
+                  onButton: onButton,
+                ),
+            ],
           ),
         ),
       ),
@@ -117,24 +85,36 @@ class _RemoteSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
+      decoration: BoxDecoration(
+        color: RemateColors.cream,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: RemateColors.peach, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: RemateColors.brown.withValues(alpha: 0.05),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             section.title.toUpperCase(),
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: RemateColors.tan,
+              color: RemateColors.brown,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
+              letterSpacing: 1.1,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Wrap(
-            alignment: section.primary
-                ? WrapAlignment.center
-                : WrapAlignment.start,
+            alignment: WrapAlignment.center,
             spacing: 10,
             runSpacing: 10,
             children: [
@@ -208,18 +188,18 @@ class _PowerButton extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : 0.55,
         child: Material(
-          color: active ? RemateColors.brown : RemateColors.peach,
+          color: active ? RemateColors.powerOn : RemateColors.powerOff,
           shape: const CircleBorder(),
           child: InkWell(
             onTap: enabled ? onTap : null,
             customBorder: const CircleBorder(),
-            child: SizedBox(
+            child: const SizedBox(
               width: 76,
               height: 76,
               child: Icon(
                 Icons.power_settings_new,
                 size: 34,
-                color: active ? RemateColors.white : RemateColors.brown,
+                color: RemateColors.white,
               ),
             ),
           ),
@@ -378,10 +358,11 @@ class _OptionsControl extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
             control.label,
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: RemateColors.brown,
               fontWeight: FontWeight.w600,
@@ -389,6 +370,7 @@ class _OptionsControl extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Wrap(
+            alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 8,
             children: [
@@ -397,7 +379,7 @@ class _OptionsControl extends StatelessWidget {
                   label: Text(_optionLabel(option)),
                   selected: option == value,
                   showCheckmark: false,
-                  labelStyle: TextStyle(
+                  labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: option == value
                         ? RemateColors.white
                         : RemateColors.brown,

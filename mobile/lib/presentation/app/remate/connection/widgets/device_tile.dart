@@ -60,10 +60,12 @@ class DeviceTile extends StatelessWidget {
                   ),
                 ),
               ),
-              if (selected)
-                const Icon(Icons.check_circle, color: RemateColors.brown)
-              else
-                const Icon(Icons.chevron_right, color: RemateColors.tan),
+              Icon(
+                selected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                color: selected ? RemateColors.brown : RemateColors.tan,
+              ),
             ],
           ),
         ),

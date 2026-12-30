@@ -18,7 +18,8 @@ class RemoteSelectorSheet extends StatefulWidget {
 class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
   late final RemoteSelectorController _controller;
   late final TextEditingController _searchController;
-  late final ScrollController _scrollController;
+  Animation<double>? _routeAnimation;
+  bool _loadStarted = false;
 
   @override
   void initState() {
@@ -26,7 +27,31 @@ class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
     _controller = RemoteSelectorController(widget.catalog)
       ..addListener(_onChanged);
     _searchController = TextEditingController();
-    _scrollController = ScrollController()..addListener(_onScroll);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animation = ModalRoute.of(context)?.animation;
+    if (!identical(animation, _routeAnimation)) {
+      _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+      _routeAnimation = animation;
+      _routeAnimation?.addStatusListener(_onRouteAnimationStatus);
+    }
+    if (animation == null || animation.status == AnimationStatus.completed) {
+      _startInitialLoad();
+    }
+  }
+
+  void _onRouteAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) {
+      _startInitialLoad();
+    }
+  }
+
+  void _startInitialLoad() {
+    if (_loadStarted || !mounted) return;
+    _loadStarted = true;
     _controller.loadInitial();
   }
 
@@ -34,21 +59,24 @@ class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
     if (mounted) setState(() {});
   }
 
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final position = _scrollController.position;
-    if (position.maxScrollExtent <= 0) return;
-    if (position.pixels >= position.maxScrollExtent - 240) {
+  bool _onScrollNotification(ScrollNotification notification) {
+    if (notification.depth != 0) return false;
+    if (notification.metrics.extentAfter <= 0) {
       _controller.loadNextPage();
     }
+    return false;
+  }
+
+  void _select(BrandFamilyProtocolView option) {
+    Navigator.of(context).pop<BrandFamilyProtocolView>(option);
   }
 
   @override
   void dispose() {
+    _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
     _controller.removeListener(_onChanged);
     _controller.dispose();
     _searchController.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
@@ -63,30 +91,13 @@ class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Choose remote',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: RemateColors.brown,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: _controller.selected == null
-                        ? null
-                        : () => Navigator.of(
-                            context,
-                          ).pop<BrandFamilyProtocolView>(_controller.selected),
-                    child: const Text(
-                      'Ok',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              child: Text(
+                'Choose remote',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: RemateColors.brown,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             Padding(
@@ -152,6 +163,9 @@ class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
   }
 
   Widget _buildContent() {
+    if (!_loadStarted) {
+      return const SizedBox.shrink();
+    }
     if (_controller.loading && _controller.items.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(color: RemateColors.brown),
@@ -173,82 +187,77 @@ class _RemoteSelectorSheetState extends State<RemoteSelectorSheet> {
     }
     final items = _controller.items;
     final showFooter = _controller.loadingMore || _controller.error != null;
-    return ListView.separated(
-      controller: _scrollController,
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      itemCount: items.length + (showFooter ? 1 : 0),
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (context, index) {
-        if (index >= items.length) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Center(
-              child: _controller.loadingMore
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: RemateColors.brown,
+    return NotificationListener<ScrollNotification>(
+      onNotification: _onScrollNotification,
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        itemCount: items.length + (showFooter ? 1 : 0),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (context, index) {
+          if (index >= items.length) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Center(
+                child: _controller.loadingMore
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: RemateColors.brown,
+                        ),
+                      )
+                    : TextButton(
+                        onPressed: _controller.loadNextPage,
+                        child: const Text('Retry loading more'),
                       ),
-                    )
-                  : TextButton(
-                      onPressed: _controller.loadNextPage,
-                      child: const Text('Retry loading more'),
-                    ),
-            ),
-          );
-        }
-        final item = items[index];
-        final selected = identical(item, _controller.selected);
-        return Material(
-          color: selected ? RemateColors.peach : RemateColors.cream,
-          borderRadius: BorderRadius.circular(18),
-          child: InkWell(
-            onTap: () => _controller.select(item),
+              ),
+            );
+          }
+          final item = items[index];
+          return Material(
+            color: RemateColors.cream,
             borderRadius: BorderRadius.circular(18),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: selected ? RemateColors.brown : Colors.transparent,
-                  width: 1.5,
+            child: InkWell(
+              onTap: () => _select(item),
+              borderRadius: BorderRadius.circular(18),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.settings_remote,
+                      color: RemateColors.brown,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.protocol.name,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${item.brand.name} • ${item.family.name}',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: RemateColors.brown),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.settings_remote,
-                    color: selected ? RemateColors.brown : RemateColors.tan,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.protocol.name,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${item.brand.name} • ${item.family.name}',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: RemateColors.brown),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (selected)
-                    const Icon(Icons.check_circle, color: RemateColors.brown),
-                ],
-              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

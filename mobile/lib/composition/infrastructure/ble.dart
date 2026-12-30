@@ -280,6 +280,25 @@ final class BleService {
     }
   }
 
+  Future<void> disconnect() async {
+    final device = _device;
+    await _connectionSubscription?.cancel();
+    _connectionSubscription = null;
+    _clearConnection();
+
+    if (device == null) return;
+    try {
+      await device.disconnect();
+    } catch (error) {
+      _logger.error(
+        '$_tag/disconnect',
+        'Failed to disconnect device',
+        meta: {'error': error.toString()},
+      );
+      rethrow;
+    }
+  }
+
   Future<void> sendCommand(List<int> waveform) {
     final result = _writeQueue.then((_) => _sendCommand(waveform));
     _writeQueue = result.then<void>((_) {}, onError: (_, _) {});

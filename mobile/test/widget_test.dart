@@ -8,5 +8,7 @@ void main() {
     expect(theme.colorScheme.primary, RemateColors.brown);
     expect(theme.colorScheme.secondary, RemateColors.tan);
     expect(theme.scaffoldBackgroundColor, RemateColors.white);
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'PlusJakartaSans');
+    expect(RemateColors.powerOn, isNot(RemateColors.powerOff));
   });
 }
