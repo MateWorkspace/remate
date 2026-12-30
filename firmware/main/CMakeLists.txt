@@ -4,13 +4,19 @@ idf_component_register(
         "src/ble/server.c"
         "src/ble/command.c"
         "src/ble/read_info.c"
+        "src/ble/rx_notify.c"
         "src/irtx/queue.c"
         "src/irtx/validate.c"
         "src/irtx/transmit.c"
+        "src/irtx/task.c"
+        "src/irrx/handler.c"
+        "src/irrx/queue.c"
+        "src/irrx/task.c"
     PRIV_REQUIRES
         bt
         nvs_flash
         esp_driver_rmt
+        esp_driver_gpio
         esp_timer
         esp_hw_support
     INCLUDE_DIRS

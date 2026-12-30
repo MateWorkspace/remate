@@ -11,15 +11,16 @@ device over a write characteristic. The device only converts the received
 waveform into an IR transmission; it does not know about IR protocols or
 device state.
 
-Protocol version 1 defines two active characteristics:
+Protocol version 1 defines these characteristics:
 
 | Direction | Purpose |
 | --- | --- |
 | Mobile to ESP32-C3 | Chunked waveform write |
 | ESP32-C3 to mobile | Device info read (firmware version and hardware MAC) |
+| ESP32-C3 to mobile | Chunked waveform notification (captured IR signal) |
 
-A receive characteristic for reporting captured IR signals is reserved for a
-future version and is not implemented in protocol version 1.
+The IR receive notification characteristic is optional for clients: clients
+that only transmit waveforms do not need to subscribe to it.
 
 All multi-byte integer fields in this document are unsigned and
 little-endian, unless stated otherwise.
@@ -50,7 +51,7 @@ is informational and must not be used as the service filter.
 | --- | --- | --- | --- |
 | Waveform command | `72656d61-7465-426c-8000-000000000001` | Write | Yes |
 | Device info | `72656d61-7465-426c-8000-000000000002` | Read | Yes |
-| IR receive (reserved) | `72656d61-7465-426c-8000-000000000003` | Notify | No |
+| IR receive | `72656d61-7465-426c-8000-000000000003` | Notify | Yes |
 
 The waveform command characteristic uses Write with Response (ATT Write
 Request), not Write Without Response. The client must wait for the write
@@ -197,12 +198,36 @@ Example value for protocol version 1, firmware `1.2.3`, and MAC
 Clients should read the device info characteristic after connecting to check
 the protocol version and identify the device by its hardware MAC.
 
-## Receive characteristic (reserved)
+## IR receive characteristic
 
-UUID `72656d61-7465-426c-8000-000000000003` is reserved for a future
-characteristic that reports IR signals received by the device. It is not
-implemented in protocol version 1, and clients must not require it. Its
-payload format will be defined in a later protocol version.
+The IR receive characteristic reports waveforms captured by the device's IR
+receiver. It is Notify-only; the client subscribes to its CCCD to receive
+captures. If no client is subscribed, the device discards captured waveforms
+and sends no notifications.
+
+The notification transfer uses the same framing as the waveform command:
+
+1. One 16-byte header notification, with the same layout and field encoding
+   as the waveform command header (`type` `00` = waveform).
+2. `N` chunk notifications in order, where `N` is the header chunk count.
+
+Header fields use the values described in
+[Header format](#header-format). Each chunk notification contains at most
+`S = ATT_MTU - 3` raw payload bytes; the client reassembles the chunks in
+order and verifies the CRC-32 from the header. Notifications are
+unacknowledged at GATT, so the client must check the total payload size and
+checksum to detect a lost or truncated transfer.
+
+The payload has the same encoding as the waveform command payload: a
+sequence of `uint32` little-endian pulse durations in microseconds,
+alternating mark and space, starting with a mark. The total size is a
+multiple of 4 bytes and at most 16384 bytes (4096 pulses). The device omits
+the terminal idle interval that ends a capture; idle gaps between captured
+segments are included as space durations.
+
+The device uses an idle gap threshold of about 230 ms to delimit a capture.
+Gaps shorter than that threshold stay inside one capture; a longer idle
+period ends the capture and starts a new one.
 
 ## Worked example
 
