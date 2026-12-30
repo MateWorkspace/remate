@@ -6,7 +6,9 @@
 
 #include "ble/command.h"
 #include "ble/read_info.h"
+#include "ble/rx_notify.h"
 #include "esp_log.h"
+#include "host/ble_att.h"
 #include "host/ble_hs.h"
 #include "host/ble_uuid.h"
 #include "host/util/util.h"
@@ -20,6 +22,7 @@ static const char* TAG = "ble_server";
 static const ble_uuid128_t s_service_uuid   = PRIMARY_SERVICE_UUID;
 static const ble_uuid128_t s_command_uuid   = COMMAND_CHARACTERISTICS_UUID;
 static const ble_uuid128_t s_read_info_uuid = READINFO_CHARACTERISTICS_UUID;
+static const ble_uuid128_t s_rx_notify_uuid = RX_NOTIFY_CHARACTERISTICS_UUID;
 
 static int ble_server_gap_event(struct ble_gap_event* event, void* arg);
 
@@ -106,6 +109,11 @@ static const struct ble_gatt_svc_def s_gatt_services[] = {
                 .access_cb = ble_server_gatt_access,
                 .flags     = BLE_GATT_CHR_F_READ,
             },
+            {
+                .uuid      = &s_rx_notify_uuid.u,
+                .access_cb = ble_server_gatt_access,
+                .flags     = BLE_GATT_CHR_F_NOTIFY,
+            },
             {0},
         },
     },
@@ -158,8 +166,14 @@ static esp_err_t ble_server_set_name(char* out_name, size_t out_size) {
 }
 
 esp_err_t ble_server_start_advertising(void) {
-    char      device_name[20];
-    esp_err_t err = ble_server_set_name(device_name, sizeof(device_name));
+    esp_err_t err = ble_rx_notify_init();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "failed to initialize IR receive notify handler: %s", esp_err_to_name(err));
+        return err;
+    }
+
+    char device_name[20];
+    err = ble_server_set_name(device_name, sizeof(device_name));
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "advertise: failed to prepare device name: %s", esp_err_to_name(err));
         return err;
@@ -227,6 +241,7 @@ static int ble_server_gap_event(struct ble_gap_event* event, void* arg) {
         case BLE_GAP_EVENT_CONNECT:
             if (event->connect.status == 0) {
                 ESP_LOGI(TAG, "connected: conn_handle=%u", event->connect.conn_handle);
+                ble_rx_notify_on_connect(event->connect.conn_handle, ble_att_mtu(event->connect.conn_handle));
             } else {
                 ESP_LOGE(TAG, "connection failed: status=%d", event->connect.status);
                 esp_err_t err = ble_server_start_advertising();
@@ -237,6 +252,7 @@ static int ble_server_gap_event(struct ble_gap_event* event, void* arg) {
             break;
         case BLE_GAP_EVENT_DISCONNECT:
             ESP_LOGI(TAG, "disconnected: reason=%d", event->disconnect.reason);
+            ble_rx_notify_on_disconnect(event->disconnect.conn.conn_handle);
             ble_command_reset();
             {
                 esp_err_t err = ble_server_start_advertising();
@@ -247,6 +263,10 @@ static int ble_server_gap_event(struct ble_gap_event* event, void* arg) {
             break;
         case BLE_GAP_EVENT_MTU:
             ESP_LOGI(TAG, "MTU updated: conn_handle=%u mtu=%u", event->mtu.conn_handle, event->mtu.value);
+            ble_rx_notify_on_mtu(event->mtu.conn_handle, event->mtu.value);
+            break;
+        case BLE_GAP_EVENT_SUBSCRIBE:
+            ble_rx_notify_on_subscribe(event->subscribe.conn_handle, event->subscribe.attr_handle, event->subscribe.cur_notify != 0U);
             break;
         default:
             break;
