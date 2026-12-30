@@ -211,6 +211,9 @@ final class _FakeDevice implements device_contract.Device {
   );
 
   @override
+  Future<void> prepareBluetooth() async {}
+
+  @override
   Stream<List<ScannedDevice>> scanDevices() =>
       Stream.value(const <ScannedDevice>[]);
 

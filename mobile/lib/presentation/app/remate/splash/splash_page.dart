@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../../../application/migration/apply/usecase.dart';
+import '../../../../application/remate/device/usecase.dart';
 import '../../router.dart';
 import '../../shared/widgets/status_view.dart';
 import '../../theme.dart';
 import 'splash_controller.dart';
 
 class SplashPage extends StatefulWidget {
-  const SplashPage({super.key, required this.applyMigration});
+  const SplashPage({
+    super.key,
+    required this.applyMigration,
+    required this.device,
+  });
 
   final ApplyMigrationUsecase applyMigration;
+  final DeviceUsecase device;
 
   @override
   State<SplashPage> createState() => _SplashPageState();
@@ -21,7 +27,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    _controller = SplashController(widget.applyMigration)
+    _controller = SplashController(widget.applyMigration, widget.device)
       ..addListener(_onChanged);
     _controller.initialize();
   }

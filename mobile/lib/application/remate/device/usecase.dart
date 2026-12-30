@@ -42,6 +42,20 @@ final class DeviceUsecase implements usecase.Device {
   }
 
   @override
+  Future<void> prepareBluetooth() async {
+    try {
+      await device.prepareBluetooth();
+    } catch (error) {
+      logger.error(
+        '$_tag/prepareBluetooth',
+        'Failed to prepare Bluetooth',
+        meta: {'error': error.toString()},
+      );
+      rethrow;
+    }
+  }
+
+  @override
   Stream<List<ScannedDevice>> scanDevices() {
     try {
       return device.scanDevices().handleError((Object error, StackTrace st) {

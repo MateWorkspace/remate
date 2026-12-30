@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../application/migration/apply/usecase.dart';
+import '../../../../application/remate/device/usecase.dart';
 
 final class SplashController extends ChangeNotifier {
-  SplashController(this._applyMigration);
+  SplashController(this._applyMigration, this._device);
 
   final ApplyMigrationUsecase _applyMigration;
+  final DeviceUsecase _device;
 
   bool _loading = true;
   bool _ready = false;
@@ -23,6 +25,7 @@ final class SplashController extends ChangeNotifier {
     _notify();
     try {
       await _applyMigration.apply();
+      await _device.prepareBluetooth();
       if (_disposed) return;
       _loading = false;
       _ready = true;

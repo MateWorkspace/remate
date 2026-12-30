@@ -29,7 +29,10 @@ Route<dynamic> generateAppRoute(
     ),
     _ => MaterialPageRoute<void>(
       settings: settings,
-      builder: (_) => SplashPage(applyMigration: dependencies.applyMigration),
+      builder: (_) => SplashPage(
+        applyMigration: dependencies.applyMigration,
+        device: dependencies.device,
+      ),
     ),
   };
 }

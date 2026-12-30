@@ -7,6 +7,7 @@ typedef IsConnectedFn = bool Function();
 typedef ScanDevicesFn = Stream<List<ScannedDevice>> Function();
 typedef SendCommandFn = Future<void> Function(List<int> waveform);
 typedef ReadDetailsFn = Future<DeviceDetails> Function();
+typedef PrepareBluetoothFn = Future<void> Function();
 typedef ConnectDeviceFn = Future<void> Function(String deviceId);
 
 final class CallbackDevice implements Device {
@@ -15,6 +16,7 @@ final class CallbackDevice implements Device {
     required this.isConnectedFn,
     required this.sendCommandFn,
     required this.readDetailsFn,
+    required this.prepareBluetoothFn,
     required this.scanDevicesFn,
     required this.connectDeviceFn,
   });
@@ -22,6 +24,7 @@ final class CallbackDevice implements Device {
   final Logger _logger;
   final IsConnectedFn isConnectedFn;
   final ScanDevicesFn scanDevicesFn;
+  final PrepareBluetoothFn prepareBluetoothFn;
   final SendCommandFn sendCommandFn;
   final ReadDetailsFn readDetailsFn;
   final ConnectDeviceFn connectDeviceFn;
@@ -36,6 +39,20 @@ final class CallbackDevice implements Device {
       _logger.error(
         '$_tag/isConnected',
         'Failed to check device connection',
+        meta: {'error': error.toString()},
+      );
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> prepareBluetooth() async {
+    try {
+      await prepareBluetoothFn();
+    } catch (error) {
+      _logger.error(
+        '$_tag/prepareBluetooth',
+        'Failed to prepare Bluetooth',
         meta: {'error': error.toString()},
       );
       rethrow;
