@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/domain/contracts/utility/logger.dart';
-import 'package:mobile/infrastructure/utility/logger/json.dart';
-import 'package:mobile/infrastructure/utility/logger/plain.dart';
+import 'package:remate/domain/contracts/utility/logger.dart';
+import 'package:remate/infrastructure/utility/logger/json.dart';
+import 'package:remate/infrastructure/utility/logger/plain.dart';
 
 void main() {
   test('JSON logger writes a timestamp, level, and structured metadata', () {

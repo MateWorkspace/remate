@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/domain/contracts/utility/db.dart';
-import 'package:mobile/infrastructure/utility/db/sqlite_direct.dart';
-import 'package:mobile/infrastructure/utility/db/sqlite_tx.dart';
+import 'package:remate/domain/contracts/utility/db.dart';
+import 'package:remate/infrastructure/utility/db/sqlite_direct.dart';
+import 'package:remate/infrastructure/utility/db/sqlite_tx.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {

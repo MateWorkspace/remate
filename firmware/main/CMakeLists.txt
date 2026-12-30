@@ -1,3 +1,18 @@
-idf_component_register(SRCS "hello_world_main.c"
-                       PRIV_REQUIRES spi_flash
-                       INCLUDE_DIRS "")
+idf_component_register(
+    SRCS
+        "main.c"
+        "src/ble/server.c"
+        "src/ble/command.c"
+        "src/ble/read_info.c"
+        "src/irtx/queue.c"
+        "src/irtx/validate.c"
+        "src/irtx/transmit.c"
+    PRIV_REQUIRES
+        bt
+        nvs_flash
+        esp_driver_rmt
+        esp_timer
+        esp_hw_support
+    INCLUDE_DIRS
+        "include"
+)

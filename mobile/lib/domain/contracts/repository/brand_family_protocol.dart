@@ -1,9 +1,9 @@
-import '../../models/schema/brand.dart';
+import '../../models/remate/brand_family_protocol_view.dart';
 import '../../models/schema/brand_family_protocol.dart';
-import '../../models/schema/family.dart';
-import '../../models/schema/protocol.dart';
 import '../utility/db.dart';
 import 'pagination.dart';
+
+export '../../models/remate/brand_family_protocol_view.dart';
 
 abstract interface class BrandFamilyProtocolRepository {
   Future<BrandFamilyProtocolView> create(BrandFamilyProtocol value, {Db? db});
@@ -26,18 +26,4 @@ abstract interface class BrandFamilyProtocolRepository {
     int? protocolId,
     Db? db,
   });
-}
-
-final class BrandFamilyProtocolView {
-  const BrandFamilyProtocolView({
-    required this.brandFamilyProtocol,
-    required this.brand,
-    required this.family,
-    required this.protocol,
-  });
-
-  final BrandFamilyProtocol brandFamilyProtocol;
-  final Brand brand;
-  final Family family;
-  final Protocol protocol;
 }

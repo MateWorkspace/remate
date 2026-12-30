@@ -322,6 +322,63 @@ final class CatalogUsecase implements Catalog {
   }
 
   @override
+  Future<Page<BrandFamilyProtocolView>> searchBrandFamilyProtocols(
+    String query,
+    PageRequest request, {
+    int? brandId,
+    int? familyId,
+    int? protocolId,
+  }) async {
+    try {
+      const allRequest = PageRequest(pageSize: 500);
+      final all = <BrandFamilyProtocolView>[];
+      var page = 1;
+      while (true) {
+        final result = await brandFamilyProtocolRepository.list(
+          PageRequest(page: page, pageSize: allRequest.pageSize),
+          brandId: brandId,
+          familyId: familyId,
+          protocolId: protocolId,
+        );
+        all.addAll(result.items);
+        if (!result.hasNext) break;
+        page++;
+      }
+      final needle = query.trim().toLowerCase();
+      final filtered = needle.isEmpty
+          ? all
+          : all.where((view) {
+              return view.brand.name.toLowerCase().contains(needle) ||
+                  view.brand.slug.toLowerCase().contains(needle) ||
+                  view.family.name.toLowerCase().contains(needle) ||
+                  view.family.slug.toLowerCase().contains(needle) ||
+                  view.protocol.name.toLowerCase().contains(needle) ||
+                  view.protocol.code.toLowerCase().contains(needle);
+            }).toList();
+      final start = request.offset;
+      final items = start >= filtered.length
+          ? <BrandFamilyProtocolView>[]
+          : filtered.skip(start).take(request.pageSize).toList(growable: false);
+      return Page(items: items, total: filtered.length, request: request);
+    } catch (error) {
+      logger.error(
+        '$_tag/searchBrandFamilyProtocols',
+        'Failed to search brand family protocols',
+        meta: {
+          'query': query,
+          'brandId': brandId,
+          'familyId': familyId,
+          'protocolId': protocolId,
+          'page': request.page,
+          'pageSize': request.pageSize,
+          'error': error.toString(),
+        },
+      );
+      rethrow;
+    }
+  }
+
+  @override
   Future<BrandFamilyProtocolView?> readBrandFamilyProtocol({
     required int brandId,
     required int familyId,
