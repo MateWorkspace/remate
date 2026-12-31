@@ -48,12 +48,39 @@ in the app, where they are easy to update.
 5. In the other direction, the ESP32-C3 captures pulses from an IR receiver and
    sends them back as BLE notifications.
 
+## Meet the hardware
+
+The whole device is open hardware, and the complete **v1 design** lives in
+[`device/v1/`](device/v1/). It is a tiny USB-C powered board built around an
+ESP32-C3 module:
+
+- **ESP32-C3-MINI-1-N4** — the Wi-Fi/BLE brain running the Remate firmware
+- **USB-C 24-pin port + AMS1117-3.3** — power and programming
+- **3× IR26-21C IR LEDs** driven through a 2N2222 transistor — a strong,
+  wide-angle IR blaster
+- **IRM-H638T IR receiver** — listens for signals from your old remotes
+- **Red TX LED + green RX LED** — visual feedback for transmit and capture
+- **Two M2 mounting holes** — because a remote that rolls behind the couch is
+  technically still a remote, but not a very useful one
+
+| Design file | What it is |
+| --- | --- |
+| [`schematic.pdf`](device/v1/schematic.pdf) | Full circuit schematic |
+| [`pcb.pdf`](device/v1/pcb.pdf) | PCB layout drawing |
+| [`gerber.zip`](device/v1/gerber.zip) | Gerber files ready for fabrication |
+| [`bom.xlsx`](device/v1/bom.xlsx) | Bill of materials with part numbers |
+| [`pick_and_place.xlsx`](device/v1/pick_and_place.xlsx) | Assembly placement data |
+| [`pcb_front.png`](device/v1/pcb_front.png) / [`pcb_back.png`](device/v1/pcb_back.png) | Board renders |
+
+![Remate v1 PCB front](device/v1/pcb_front.png)
+
 ## Repository map
 
 | Path | What's inside |
 | --- | --- |
 | [`mobile/`](mobile/README.md) | Flutter app: catalog, IR encoders, BLE client, and remote UI |
 | [`firmware/`](firmware/README.md) | ESP32-C3 ESP-IDF firmware: BLE server, IR transmitter, and IR receiver |
+| [`device/`](device/v1/) | Complete hardware design: schematic, PCB, Gerber, BOM, placement, and renders |
 | [`mobile/docs/technical/ble/protocol.md`](mobile/docs/technical/ble/protocol.md) | The BLE wire contract shared by both sides |
 | [`mobile/docs/technical/infrared/`](mobile/docs/technical/infrared/AGENTS.md) | Infrared protocol and catalog documentation |
 | [`mobile/docs/technical/erd.dbml`](mobile/docs/technical/erd.dbml) | Database schema reference |
